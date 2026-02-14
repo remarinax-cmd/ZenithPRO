@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenith PRO</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Kanit:wght@300;400;600&family=JetBrains+Mono:wght@400;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #ff003c; 
+            --primary-dim: #7a001d;
+            --bg: #050505;
+            --card-bg: rgba(20, 20, 20, 0.6);
+            --text-main: #ffffff;
+            --text-muted: #888888;
+            --font-head: 'Syncopate', sans-serif;
+            --font-body: 'Kanit', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 8px; height: 8px;
+            background: white;
+        }
+        .cursor-outline {
+            width: 40px; height: 40px;
+            border: 1px solid var(--primary);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        
+        .bg-fixed {
+            position: fixed; inset: 0; z-index: -1;
+            background: radial-gradient(circle at 50% -20%, #220000, #000000);
+        }
+        
+        .noise {
+            position: fixed; inset: 0; z-index: 9000;
+            background: url('https://cdnjs.cloudflare.com/ajax/libs/svg-patterns/0.1.0/patterns/noise.svg');
+            opacity: 0.05; pointer-events: none;
+        }
+
+        .grid-floor {
+            position: fixed; bottom: -50%; left: -50%; width: 200%; height: 100%;
+            background-image: 
+                linear-gradient(var(--primary-dim) 1px, transparent 1px),
+                linear-gradient(90deg, var(--primary-dim) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(500px) rotateX(60deg);
+            animation: grid-move 20s linear infinite;
+            mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, transparent 60%);
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        @keyframes grid-move {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        nav {
+            position: fixed; top: 0; width: 100%;
+            padding: 30px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+        .logo {
+            font-family: var(--font-head);
+            font-weight: 700; font-size: 1.5rem;
+            color: white; text-decoration: none;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+        .status-indicator {
+            display: flex; align-items: center; gap: 10px;
+            font-family: var(--font-code); font-size: 0.8rem; color: var(--primary);
+        }
+        .blink { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; box-shadow: 0 0 10px var(--primary); animation: blink 2s infinite; }
+        
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .glitch-wrapper { position: relative; display: inline-block; }
+        .glitch {
+            font-family: var(--font-head);
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            position: relative;
+            color: white;
+            letter-spacing: -2px;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        }
+        .glitch::before {
+            left: 2px; text-shadow: -1px 0 #00ffff;
+            clip-path: inset(44% 0 61% 0);
+            animation: glitch-anim-1 2.5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px; text-shadow: -1px 0 #ff003c;
+            clip-path: inset(50% 0 30% 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); }
+            20% { clip-path: inset(60% 0 10% 0); }
+            40% { clip-path: inset(40% 0 50% 0); }
+            60% { clip-path: inset(80% 0 5% 0); }
+            80% { clip-path: inset(10% 0 70% 0); }
+            100% { clip-path: inset(30% 0 20% 0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(10% 0 60% 0); }
+            20% { clip-path: inset(30% 0 10% 0); }
+            40% { clip-path: inset(70% 0 30% 0); }
+            60% { clip-path: inset(10% 0 80% 0); }
+            80% { clip-path: inset(50% 0 20% 0); }
+            100% { clip-path: inset(20% 0 50% 0); }
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 0 20px;
+            position: relative;
+        }
+        .hero p {
+            font-family: var(--font-code);
+            color: var(--text-muted);
+            margin-top: 20px; margin-bottom: 40px;
+            max-width: 600px;
+            font-size: 1.1rem;
+        }
+        .btn-group { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        
+        .cyber-btn {
+            position: relative;
+            padding: 15px 40px;
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-family: var(--font-head);
+            font-weight: 700;
+            text-transform: uppercase;
+            text-decoration: none;
+            overflow: hidden;
+            transition: 0.4s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .cyber-btn:hover {
+            background: var(--primary);
+            color: black;
+            box-shadow: 0 0 30px var(--primary);
+            transform: translateY(-5px);
+        }
+        .cyber-btn.filled {
+            background: var(--primary);
+            color: black;
+        }
+        .cyber-btn.filled:hover {
+            background: white;
+            border-color: white;
+            box-shadow: 0 0 30px white;
+        }
+
+        .section-title {
+            text-align: center;
+            font-family: var(--font-head);
+            font-size: 2.5rem;
+            margin-bottom: 60px;
+            color: white;
+        }
+        .section-title span { color: var(--primary); }
+
+        .container {
+            max-width: 1200px; margin: 0 auto; padding: 100px 20px;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 40px 30px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+            transition: border-color 0.3s;
+        }
+        
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            transform: translateX(-100%);
+            transition: 0.5s;
+        }
+        .card:hover::before { transform: translateX(100%); }
+        .card:hover { border-color: var(--primary); }
+
+        .card-icon {
+            font-size: 2.5rem; color: var(--primary); margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 0, 60, 0.5);
+        }
+        .card h3 {
+            font-size: 1.5rem; margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .card p { color: var(--text-muted); font-size: 0.95rem; }
+
+        .steps-wrapper {
+            position: relative;
+            padding: 50px 0;
+        }
+        .step-item {
+            display: flex; align-items: flex-start; gap: 20px;
+            margin-bottom: 40px;
+            opacity: 0; transform: translateX(-50px);
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .step-item.active { opacity: 1; transform: translateX(0); }
+        
+        .step-number {
+            font-family: var(--font-head);
+            font-size: 3rem; font-weight: bold;
+            color: transparent;
+            -webkit-text-stroke: 1px var(--primary);
+            line-height: 0.8;
+            opacity: 0.5;
+        }
+        .step-content h4 {
+            font-size: 1.2rem; margin-bottom: 5px; color: white;
+        }
+        .step-content p { color: var(--text-muted); }
+
+        footer {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 50px; text-align: center;
+            background: black;
+        }
+        .footer-text {
+            font-family: var(--font-code); color: #555; font-size: 0.8rem;
+        }
+
+        .hacker-text { display: inline-block; }
+
+    </style>
+</head>
+<body>
+
+    <div class="noise"></div>
+    <div class="bg-fixed"></div>
+    <div class="grid-floor"></div>
+
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <nav>
+        <a href="#" class="logo">ZENITH<span style="color:var(--primary)">PRO</span></a>
+        <div class="status-indicator">
+            <div class="blink"></div> SYSTEM ONLINE
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <div class="glitch-wrapper">
+                <h1 class="glitch" data-text="Zenith One Click">Zenith One Click</h1>
+            </div>
+            <p class="hacker-scramble">โปรแกรมลงวินโดว์อัตโนมัติที่เร็วที่สุด ปลอดภัยที่สุด สำหรับสายเกม</p>
+            
+            <div class="btn-group">
+                <a href="https://drive.google.com/file/d/1o2_qvdAhjoFh-5pAzQLJUdEcG3yV0ggk/view" class="cyber-btn filled">
+                    <i class="fa-solid fa-download"></i> DOWNLOAD
+                </a>
+
+                <a href="https://discord.gg/pxTQnU4zdZ" target="_blank" class="cyber-btn">
+                    <i class="fa-brands fa-discord"></i> DISCORD
+                </a>
+
+                <a href="https://www.tiktok.com/@z3r0os1k" target="_blank" class="cyber-btn">
+                    <i class="fa-brands fa-tiktok"></i> Tiktok
+                </a>
+
+                <a href="https://www.youtube.com/@customosth" target="_blank" class="cyber-btn">
+                    <i class="fa-brands fa-youtube"></i> Youtube
+                </a>
+            </div>
+        </section>
+
+        <section class="container">
+            <h2 class="section-title">THINGS YOU <span class="hacker-text" data-value="GET">GET</span></h2>
+            <div class="grid-cards">
+                <div class="card" data-tilt>
+                    <div class="card-icon"><i class="fa-brands fa-windows"></i></div>
+                    <h3>One-Click Install</h3>
+                    <p>โปรแกรมออโต้ลงวินโดว์โดยใช้แค่ไฟล์ ISO เท่านั้น ไม่ต้องตั้งค่าอะไรให้ยุ่งยาก กดทีเดียวจบ</p>
+                </div>
+                
+                <div class="card" data-tilt>
+                    <div class="card-icon"><i class="fa-solid fa-bolt"></i></div>
+                    <h3>Built-in Boost</h3>
+                    <p>มาพร้อมระบบ Boost FPS ในตัว ปรับแต่ง Windows ให้รีดประสิทธิภาพสูงสุดสำหรับการเล่นเกม</p>
+                </div>
+
+                <div class="card" data-tilt>
+                    <div class="card-icon"><i class="fa-solid fa-globe"></i></div>
+                    <h3>Custom OS Hub</h3>
+                    <p>มีเว็บโหลด Custom OS ให้เลือกสรร หรือจะโหลดผ่าน Discord ของเราก็ได้ รองรับทุกเวอร์ชัน</p>
+                </div>
+
+                <div class="card" data-tilt>
+                    <div class="card-icon"><i class="fa-solid fa-video"></i></div>
+                    <h3>Full Tutorial</h3>
+                    <p>คลิปสอนใช้งานแบบครบๆ เข้าใจง่าย มือใหม่ก็ทำได้ภายใน 5 นาที</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="container" style="max-width: 800px;">
+            <h2 class="section-title">OPERATION <span style="color:white; -webkit-text-stroke: 1px var(--primary); color: transparent;">FLOW</span></h2>
+            
+            <div class="steps-wrapper">
+                <div class="step-item reveal">
+                    <div class="step-number">01</div>
+                    <div class="step-content">
+                        <h4>Download ISO</h4>
+                        <p>โหลดไฟล์ ISO Windows ที่คุณต้องการ (Custom หรือ Original)</p>
+                    </div>
+                </div>
+
+                <div class="step-item reveal" style="transition-delay: 100ms;">
+                    <div class="step-number">02</div>
+                    <div class="step-content">
+                        <h4>Run Zenith Program</h4>
+                        <p>เปิดโปรแกรม Auto Setup ขึ้นมา (Run as Administrator)</p>
+                    </div>
+                </div>
+
+                <div class="step-item reveal" style="transition-delay: 200ms;">
+                    <div class="step-number">03</div>
+                    <div class="step-content">
+                        <h4>Select Target</h4>
+                        <p>เลือกไฟล์ ISO ที่โหลดมาในขั้นตอนแรก</p>
+                    </div>
+                </div>
+
+                <div class="step-item reveal" style="transition-delay: 300ms;">
+                    <div class="step-number">04</div>
+                    <div class="step-content">
+                        <h4>Execute</h4>
+                        <p>กดปุ่ม "Auto Setup" แล้วรอระบบรีสตาร์ทเข้าสู่ Windows ใหม่ได้เลย</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p class="footer-text">ZENITH TECHNOLOGY © 2026 // DESIGNED FOR PERFORMANCE</p>
+    </footer>
+
+    <script>
+        const cursorDot = document.getElementById("cursor-dot");
+        const cursorOutline = document.getElementById("cursor-outline");
+
+        window.addEventListener("mousemove", function(e) {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        const interactables = document.querySelectorAll('a, .card');
+        interactables.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                cursorOutline.style.backgroundColor = 'rgba(255, 0, 60, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        const cards = document.querySelectorAll('.card');
+        
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -10; 
+                const rotateY = ((x - centerX) / centerX) * 10;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale(1)`;
+            });
+        });
+
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        
+        document.querySelector(".hacker-text").onmouseover = event => {
+            let iteration = 0;
+            const originalText = event.target.dataset.value;
+            
+            clearInterval(event.target.interval);
+            
+            event.target.interval = setInterval(() => {
+                event.target.innerText = event.target.innerText
+                    .split("")
+                    .map((letter, index) => {
+                        if(index < iteration) {
+                            return originalText[index];
+                        }
+                        return letters[Math.floor(Math.random() * 26)]
+                    })
+                    .join("");
+                
+                if(iteration >= originalText.length){ 
+                    clearInterval(event.target.interval);
+                }
+                
+                iteration += 1 / 3;
+            }, 30);
+        }
+    </script>
+</body>
+</html>
